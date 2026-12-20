@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# A stub xcrun for scripts/ios/selftest.sh's `simctl spawn`: logs the call
+# to $FAKE_LOG and exits $FAKE_SPAWN_RC (default 0), after writing a one-block
+# profile to the -test.coverprofile= path on success, and for heap.sh a
+# result line to $SIMCTL_CHILD_LOCHNESS_IOS_HEAP_OUT (unless FAKE_HEAP_NORESULT
+# is set). SIMCTL_CHILD_LOCHNESS_IOS_HEAP_SCALE is logged when set. For
+# install.sh, `devicectl ...` is logged and exits $FAKE_DEVICECTL_RC
+# (default 0).
+echo "xcrun $*" >>"$FAKE_LOG"
+[ -n "${SIMCTL_CHILD_LOCHNESS_IOS_HEAP_SCALE:-}" ] && echo "scale $SIMCTL_CHILD_LOCHNESS_IOS_HEAP_SCALE" >>"$FAKE_LOG"
+[ "$1" = devicectl ] && exit "${FAKE_DEVICECTL_RC:-0}"
+[ "$1 $2" = "simctl spawn" ] || exit 64
+rc=${FAKE_SPAWN_RC:-0}
+for a; do
+	case $a in -test.coverprofile=*) prof=${a#-test.coverprofile=} ;; esac
+done
+if [ "$rc" = 0 ] && [ -n "${prof:-}" ]; then
+	printf 'mode: set\nexample.com/m/x.go:1.1,2.2 1 1\n' >"$prof"
+fi
+if [ -n "${SIMCTL_CHILD_LOCHNESS_IOS_HEAP_OUT:-}" ] && [ -z "${FAKE_HEAP_NORESULT:-}" ]; then
+	echo "- fake measurement" >"$SIMCTL_CHILD_LOCHNESS_IOS_HEAP_OUT"
+fi
+exit "$rc"

@@ -1,0 +1,7 @@
+mode: set
+example.com/fix/cmd/y/main.go:5.13,8.2 2 0
+example.com/fix/cmd/y/run.go:3.16,3.28 1 1
+example.com/fix/a/a.go:4.24,5.11 1 1
+example.com/fix/a/a.go:5.11,7.3 1 0
+example.com/fix/a/a.go:8.2,8.14 1 1
+example.com/fix/a/a.go:11.30,11.46 1 1

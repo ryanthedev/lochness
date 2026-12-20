@@ -1,0 +1,73 @@
+# XcodeGen spec (make project). The generated Lochness.xcodeproj is not
+# tracked. Info.plists and entitlements are hand-written and tracked; this
+# spec only points at them, so `make project` never rewrites them.
+name: Lochness
+options:
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+    # The Go archive's simulator slice is arm64 only (make build-ios).
+    "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+  configs:
+    Release:
+      # Preserve dSYMs in Release builds for crash symbolication.
+      DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
+packages:
+  LochnessShared:
+    path: LochnessShared
+targets:
+  Lochness:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes: ["Info.plist", "*.entitlements"]
+    settings:
+      base:
+        PRODUCT_NAME: Lochness
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
+        INFOPLIST_FILE: App/Info.plist
+        CODE_SIGN_ENTITLEMENTS: App/Lochness.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+    dependencies:
+      - package: LochnessShared
+      - target: LochnessTunnel
+        embed: true
+        codeSign: false
+  LochnessTunnel:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Tunnel
+        excludes: ["Info.plist", "*.entitlements"]
+    settings:
+      base:
+        PRODUCT_NAME: LochnessTunnel
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).tunnel
+        INFOPLIST_FILE: Tunnel/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Tunnel/LochnessTunnel.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        APPLICATION_EXTENSION_API_ONLY: YES
+        # Keep the code in the .appex binary itself (no *.debug.dylib), so
+        # the linked Go archive is where `nm` looks.
+        ENABLE_DEBUG_DYLIB: NO
+    dependencies:
+      - package: LochnessShared
+      # The Go node (static c-archive from `make build-ios`) and the system
+      # libraries it needs, explicit rather than left to autolinking.
+      - framework: ../bin/ios/LochnessKit.xcframework
+        embed: false
+      - sdk: Security.framework
+      - sdk: CoreFoundation.framework
+      - sdk: libresolv.tbd
+      - sdk: NetworkExtension.framework

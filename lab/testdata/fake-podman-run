@@ -1,0 +1,16 @@
+#!/bin/sh
+# A podman that is up and whose `run` lasts until it gets TERM, for
+# lab/selftest.sh's signal check. It logs "started" to $FAKE_PODMAN_LOG,
+# then on TERM "term", and one second later "lock held" if the lab lock
+# still exists, before it exits 143.
+case $1 in
+info) exit 0 ;;
+run) ;;
+*) exit 125 ;;
+esac
+trap 'echo term >>"$FAKE_PODMAN_LOG"; kill "$sleeper"; sleep 1; [ -d "$LAB_LOCK_DIR" ] && echo "lock held" >>"$FAKE_PODMAN_LOG"; exit 143' TERM
+sleep 30 &
+sleeper=$!
+echo started >>"$FAKE_PODMAN_LOG"
+wait "$sleeper"
+exit 0

@@ -1,0 +1,8 @@
+module LochnessKit {
+    header "lochness_types.h"
+    header "lochness.h"
+    link framework "Security"
+    link framework "CoreFoundation"
+    link "resolv"
+    export *
+}

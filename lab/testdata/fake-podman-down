@@ -1,0 +1,7 @@
+#!/bin/sh
+# A podman whose machine is down: every command fails the way podman does
+# when its socket is missing. Logs each invocation to $FAKE_PODMAN_LOG, so
+# lab/selftest.sh can check lab/run.sh only ever asked for `podman info`.
+[ -n "${FAKE_PODMAN_LOG:-}" ] && echo "$*" >>"$FAKE_PODMAN_LOG"
+echo "Cannot connect to Podman. Please verify your connection to the Linux system using \`podman system connection list\`, or try \`podman machine init\` and \`podman machine start\` to manage a new Linux VM" >&2
+exit 125

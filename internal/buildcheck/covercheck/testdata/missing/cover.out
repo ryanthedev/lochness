@@ -1,0 +1,5 @@
+mode: set
+example.com/fix/a/a.go:4.24,5.11 1 1
+example.com/fix/a/a.go:5.11,7.3 1 1
+example.com/fix/a/a.go:8.2,8.14 1 1
+example.com/fix/a/a.go:11.30,11.46 1 1

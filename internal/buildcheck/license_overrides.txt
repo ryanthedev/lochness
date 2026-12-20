@@ -1,0 +1,6 @@
+# Dependencies whose license the license test may not classify as one of
+# MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, ISC, accepted after review.
+# One per line: <module path> <reason>. Keep this list empty if possible.
+modernc.org/sqlite LICENSE is BSD-3-Clause; checked at v1.62.0: LICENSE-SQLITE is SQLite's public-domain dedication (not a license licensecheck knows), LICENSE-SQLITE_VEC is MIT, and LICENSE-3RD-PARTY.md is a notice index whose only MPL-2.0 entry (hashicorp/golang-lru) is graph-only and never compiled in (go list -deps shows no hashicorp package)
+modernc.org/libc LICENSE is BSD-3-Clause; checked at v1.80.1: LICENSE-3RD-PARTY.md is a notice file reproducing the BSD-3-Clause (Go) and MIT (musl, go-netdb, nixpkgs) texts of code it contains, hence the partial match
+modernc.org/memory LICENSE is BSD-3-Clause; checked at v1.12.1: LICENSE-GO is BSD-3-Clause, LICENSE-MMAP-GO BSD-3-Clause, and LICENSE-LOGO is only a URL crediting the repository's logo image (not code, not linked)

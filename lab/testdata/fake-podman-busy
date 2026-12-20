@@ -1,0 +1,16 @@
+#!/bin/sh
+# A podman whose `info` takes FAKE_BUSY_SECONDS (default 1) and then fails,
+# so lab/run.sh exits 3, for lab/selftest.sh's lock checks. While busy it
+# holds the directory $FAKE_BUSY_DIR; finding it already taken means two
+# runs got past the lab lock at once, and it logs "overlap". Every call logs
+# "info" to $FAKE_PODMAN_LOG. With FAKE_NEW_OWNER set it then rewrites the
+# lock's owner file, as if another run had taken the lock over.
+echo info >>"$FAKE_PODMAN_LOG"
+if mkdir "$FAKE_BUSY_DIR" 2>/dev/null; then
+	sleep "${FAKE_BUSY_SECONDS:-1}"
+	rmdir "$FAKE_BUSY_DIR"
+else
+	echo overlap >>"$FAKE_PODMAN_LOG"
+fi
+[ -z "${FAKE_NEW_OWNER:-}" ] || echo "$FAKE_NEW_OWNER" >"$LAB_LOCK_DIR/owner"
+exit 125

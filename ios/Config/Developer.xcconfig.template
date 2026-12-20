@@ -1,0 +1,14 @@
+// Developer.xcconfig: copy this file to Developer.xcconfig (untracked, see
+// ../.gitignore) and fill in your own values. Base.xcconfig includes it when
+// it exists; without it, the unsigned builds use Base.xcconfig's placeholders.
+
+// Your Apple developer account's Team ID.
+DEVELOPMENT_TEAM = <team_id>
+
+// The app's bundle identifier: an App ID with the Network Extensions
+// capability. The extension's id is $(APP_BUNDLE_ID).tunnel.
+APP_BUNDLE_ID = <app_id>
+
+// The App Group both targets share (Keychain access group and container),
+// e.g. group.<app_id>.
+APP_GROUP_ID = <group_id>

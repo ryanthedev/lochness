@@ -1,0 +1,14 @@
+# Installed by lochnessd install-service; removed by uninstall-service.
+[Unit]
+Description=lochness node daemon
+Documentation=https://github.com/ryanthedev/lochness
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/lochnessd --socket-group lochness
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

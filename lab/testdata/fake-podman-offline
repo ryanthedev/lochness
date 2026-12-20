@@ -1,0 +1,11 @@
+#!/bin/sh
+# A podman that is up but offline: `info` works, the lab image is missing
+# and `build` fails as it does without network. Logs each invocation to
+# $FAKE_PODMAN_LOG for lab/selftest.sh.
+[ -n "${FAKE_PODMAN_LOG:-}" ] && echo "$*" >>"$FAKE_PODMAN_LOG"
+case $1 in
+info) [ "${2:-}" = --format ] && echo arm64; exit 0 ;;
+image) exit 1 ;; # image exists: no
+build) echo "Error: fetching apk index: temporary error (try again later)" >&2; exit 125 ;;
+*) echo "fake-podman-offline: unexpected command: $*" >&2; exit 125 ;;
+esac

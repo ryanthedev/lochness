@@ -1,0 +1,3 @@
+package nebridge
+
+import "C"

@@ -1,0 +1,4 @@
+# Added by lochnessd (MagicDNS); removed when lochness goes down or the daemon stops
+nameserver 100.127.255.254
+search lochness.internal corp.example
+options ndots:2 timeout:1

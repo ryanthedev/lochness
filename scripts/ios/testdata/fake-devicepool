@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# A stub devicepool for scripts/ios/selftest.sh: logs each call to
+# $FAKE_LOG; `lease sim` prints a UDID and exits $FAKE_LEASE_RC (default
+# 0); `lease phone` prints $FAKE_PHONE_ID (default a fixed id) and exits
+# $FAKE_PHONE_RC (default 0); releases exit $FAKE_RELEASE_RC (default 0).
+echo "devicepool $*" >>"$FAKE_LOG"
+case "$1 ${2:-}" in
+"lease sim")
+	rc=${FAKE_LEASE_RC:-0}
+	[ "$rc" = 0 ] && echo 0000AAAA-BBBB-CCCC-DDDD-EEEEFFFF0000
+	exit "$rc"
+	;;
+"lease phone")
+	rc=${FAKE_PHONE_RC:-0}
+	[ "$rc" = 0 ] && echo "${FAKE_PHONE_ID-PHONE-1111-2222}"
+	exit "$rc"
+	;;
+"release "*) exit "${FAKE_RELEASE_RC:-0}" ;;
+esac
+exit 64

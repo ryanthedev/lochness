@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# A stub podman for scripts/ios/selftest-phase8.sh (lab/scenarios/
+# ios-derp-peer.sh): logs each call to $FAKE_LOG and the stdin of `exec -i`
+# to $FAKE_STDIN. `info` exits $FAKE_INFO_RC (default 0) and reports arm64;
+# the container exists when $FAKE_STATE (default none) is ours (label
+# lochness-iosderp=1) or foreign (no label); `run -d` makes it ours, `rm -f`
+# removes it (state kept in $FAKE_STATE_FILE); `lochness status` prints a
+# self line and one peer whose path is $FAKE_PATH (default derp(900)), or
+# with $FAKE_PATHS (space-separated) the next of them on each call, the
+# last one repeating (counted in $FAKE_STATE_FILE.n).
+echo "podman $*" >>"$FAKE_LOG"
+state=$(cat "$FAKE_STATE_FILE" 2>/dev/null || echo "${FAKE_STATE:-none}")
+case $1 in
+info)
+	[ "${FAKE_INFO_RC:-0}" = 0 ] || exit "$FAKE_INFO_RC"
+	case "$*" in *Arch*) echo arm64 ;; esac
+	exit 0
+	;;
+image) exit 0 ;;
+container)
+	case $2 in
+	exists) [ "$state" != none ] ;;
+	inspect)
+		[ "$state" != none ] || exit 125
+		case "$*" in
+		*Labels*) [ "$state" = ours ] && echo 1 || echo '<no value>' ;;
+		*Running*) echo true ;;
+		esac
+		;;
+	esac
+	exit $?
+	;;
+run)
+	echo ours >"$FAKE_STATE_FILE"
+	echo 0123abcd
+	;;
+rm)
+	echo none >"$FAKE_STATE_FILE"
+	;;
+exec)
+	shift
+	if [ "$1" = -i ]; then
+		shift
+		cat >"$FAKE_STDIN"
+	fi
+	shift # the container
+	case "$*" in
+	"test -S "*) exit 0 ;;
+	*"lochness up"*) echo "lochness: up: Running as ios-derp-peer 10.213.0.9/32 on http://192.0.2.1:8080" ;;
+	*"lochness status")
+		path=${FAKE_PATH:-derp(900)}
+		if [ -n "${FAKE_PATHS:-}" ]; then
+			read -ra paths <<<"$FAKE_PATHS"
+			n=$(cat "$FAKE_STATE_FILE.n" 2>/dev/null || echo 0)
+			path=${paths[$((n < ${#paths[@]} ? n : ${#paths[@]} - 1))]}
+			echo $((n + 1)) >"$FAKE_STATE_FILE.n"
+		fi
+		printf 'state:   Running\nself:    ios-derp-peer  10.213.0.9/32  nodekey:%s\n' "$(printf 'ab%.0s' {1..32})"
+		printf 'peer:    iphone  10.213.0.3/32  nodekey:%s  pong=1s  %s  10.0.0.1:1\n' "$(printf 'cd%.0s' {1..32})" "$path"
+		;;
+	*"lochness down"* | "ping "*) ;;
+	*) exit 64 ;;
+	esac
+	;;
+logs) echo "fake log" ;;
+*) exit 64 ;;
+esac

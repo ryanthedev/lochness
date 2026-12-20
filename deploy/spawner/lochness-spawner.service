@@ -1,0 +1,19 @@
+[Unit]
+Description=Lochness On-Demand Exit Node Spawner (tailnet-only portal)
+After=network-online.target lochnessd.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/lochness-spawner/env
+ExecStart=/usr/local/bin/lochness-spawner
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=180
+StateDirectory=lochness-spawner
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/lochness-spawner
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,11 @@
+# lochness lab image: Linux userland for the netns NAT lab (lab/run.sh).
+# No Go toolchain: binaries and test binaries are cross-compiled on the host
+# and mounted in. lab/run.sh tags the image with a hash of this file and
+# builds it only when that tag is missing, so after one online build the lab
+# runs offline. bash runs the in-container scripts (lib/, scenarios/).
+FROM docker.io/library/alpine:3.22
+# openssh-server and openssh-client: a host sshd beside lochness's in-tunnel
+# :22 (plan 8), and the client of lochness's SSH; openssh-sftp-server: the
+# system sftp-server lochness's sessions run; socat: a TCP client that
+# half-closes (the echo checks).
+RUN apk add --no-cache bash iproute2 iptables tcpdump iperf3 strace openssh-server openssh-client openssh-sftp-server socat

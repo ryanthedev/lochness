@@ -1,0 +1,25 @@
+bin/
+
+# Binaries from a bare `go build ./cmd/<name>` at the repo root (make builds into bin/).
+/labdns
+/labnat
+/labstun
+/lochness
+/lochness-ios
+/lochness-server
+/lochness-spawner
+/lochnessd
+# ... and from a bare `go build` inside cmd/<name> (each lands beside its sources).
+/cmd/labdns/labdns
+/cmd/labnat/labnat
+/cmd/labstun/labstun
+/cmd/lochness/lochness
+/cmd/lochness-ios/lochness-ios
+/cmd/lochness-server/lochness-server
+/cmd/lochness-spawner/lochness-spawner
+/cmd/lochnessd/lochnessd
+
+# Local agent/worktree/OS artifacts
+.claude/
+.wt/
+.DS_Store

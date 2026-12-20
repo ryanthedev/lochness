@@ -1,0 +1,8 @@
+// Base.xcconfig: build settings shared by both targets. The IDs below are
+// placeholders for unsigned builds (make build, make build-sim); a local
+// Developer.xcconfig (from Developer.xcconfig.template) overrides them.
+DEVELOPMENT_TEAM =
+APP_BUNDLE_ID = com.example.lochness
+APP_GROUP_ID = group.com.example.lochness
+
+#include? "Developer.xcconfig"

@@ -1,0 +1,7 @@
+d.init
+d.add SearchOrder # 100000
+d.add ServerAddresses * 100.127.255.254
+d.add SupplementalMatchDomains * ""
+d.add SearchDomains * lochness.internal
+set State:/Network/Service/6C6F6368-6E65-7373-8000-6578697464E5/DNS
+quit

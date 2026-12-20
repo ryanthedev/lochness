@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# A stub heap fixture for scripts/ios/selftest.sh: records its PID in
+# $FAKE_LOG.pid, writes a fixture file holding $FAKE_AUTH_KEY (unless
+# FAKE_FIXTURE_RC is set: then it logs the key and exits with it) and waits
+# to be killed.
+echo $$ >"$FAKE_LOG.pid"
+echo "fixture $*" >>"$FAKE_LOG"
+echo "fixture TMPDIR $TMPDIR" >>"$FAKE_LOG"
+if [ -n "${FAKE_FIXTURE_RC:-}" ]; then
+	echo "fake fixture failing with $FAKE_AUTH_KEY in its log" >&2
+	exit "$FAKE_FIXTURE_RC"
+fi
+echo "{\"url\":\"http://127.0.0.1:1\",\"auth_key\":\"$FAKE_AUTH_KEY\"}" >"$LOCHNESS_IOS_FIXTURE_FILE"
+exec sleep 600
